@@ -1,13 +1,12 @@
 import express from "express";
-import dotenv from "dotenv";
+import 'dotenv/config';
 import cors from "cors";
 import bodyParser from "body-parser";
 import fetch from "node-fetch";
 import { connectDB } from "./config/db.js";
 
-const apiKey = 'AIzaSyBI207U0yLX57rfgYMB-NEm2qgmKeGocVA'
+const apiKey = process.env.GEMINI_API_KEY
 
-dotenv.config();
 const app = express();
 connectDB();
 app.use(cors());
@@ -58,8 +57,6 @@ Format:
             let text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
 
             text = text.replace(/```json|```/g, "").trim();
-
-            console.log("Cleaned Gemini text:", text);
 
             quizJson = JSON.parse(text);
         } catch (err) {
