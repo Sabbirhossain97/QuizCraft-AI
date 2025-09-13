@@ -55,9 +55,7 @@ Format:
 
         try {
             let text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-
             text = text.replace(/```json|```/g, "").trim();
-
             quizJson = JSON.parse(text);
         } catch (err) {
             console.error("Failed to parse Gemini response:", err);
