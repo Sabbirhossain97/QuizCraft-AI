@@ -12,6 +12,7 @@ const QuizCard: React.FC<QuizListProps> = ({ questions }) => {
     const [selectedAnswers, setSelectedAnswers] = useState<{ [key: number]: number }>({})
     const [score, setScore] = useState<number | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [submitted, setSubmitted] = useState(false);
 
     const handleOptions = (question: QuizQuestion, selectedOption: number) => {
         setSelectedAnswers(prev => ({
@@ -22,8 +23,14 @@ const QuizCard: React.FC<QuizListProps> = ({ questions }) => {
 
     const handleQuizSubmit = () => {
         setIsSubmitting(true);
-        setScore(questions.map((question, index) => question.correctAnswer === selectedAnswers[index + 1]).filter((item) => item === true).length)
-        setTimeout(() => setIsSubmitting(false), 2000)
+        const calculatedScore = questions.filter(
+            (question) => question.correctAnswer === selectedAnswers[question.id]
+        ).length;
+        setScore(calculatedScore);
+        setTimeout(() => {
+            setIsSubmitting(false);
+            setSubmitted(true);
+        }, 2000)
     }
 
     return (
@@ -31,40 +38,77 @@ const QuizCard: React.FC<QuizListProps> = ({ questions }) => {
             {score && <h3 className='py-2 px-2 text-center bg-green-100 text-green-500 rounded-md'>You have corrected {score} out of {questions.length} questions!</h3>}
             <Card className="quiz-card shadow-card border-0 bg-white/95 backdrop-blur-sm overflow-hidden">
                 <CardContent className="p-0">
-                    <div>
-                        <div className="space-y-8">
-                            {questions?.map((question, qIndex) => (
-                                <div key={qIndex} className='border rounded-md'>
-                                    <div className="flex w-full flex-col items-start space-x-4">
-                                        <div className="gradient-primary p-6 flex items-center font-semibold">
-                                            <div className="bg-gray-200 px-3 rounded-lg  py-1 text-xl">
-                                                Q{qIndex + 1}
-                                            </div>
-                                            <div className="flex-1 ml-2">
-                                                <h3 className="text-xl leading-relaxed">
-                                                    {question.question}
-                                                </h3>
-                                            </div>
+                    <div className="space-y-8">
+                        {questions?.map((question, qIndex) => (
+                            <div key={qIndex} className='border rounded-md'>
+                                <div className="flex w-full flex-col items-start space-x-4">
+                                    <div className="gradient-primary p-6 flex items-start font-semibold">
+                                        <div className="bg-gray-200 px-3 rounded-lg  py-1 text-xl">
+                                            Q{qIndex + 1}
                                         </div>
-                                        <ul className='w-full space-y-4 p-6'>
-                                            {question.options.map((option, optIndex) => {
-                                                const isSelected = selectedAnswers[question.id] === optIndex
-                                                return (
-                                                    <li
-                                                        onClick={() => handleOptions(question, optIndex)}
-                                                        className={`${isSelected ? "border-sky-500" : ""} relative border flex cursor-pointer gap-2 items-center hover:border-sky-500 transition duration-300 rounded-md w-full py-6 px-4`} key={optIndex}>
-                                                        <span className='bg-gray-200 rounded-full px-2'>{String.fromCharCode(65 + optIndex)}</span>
-                                                        <span>{option}</span>
-                                                        {isSelected && <CircleCheck className='absolute text-sky-500 right-4 top-6' />}
-                                                    </li>
-                                                )
-                                            })}
-                                        </ul>
+                                        <div className="flex-1 ml-2">
+                                            <h3 className="text-xl">
+                                                {question.question}
+                                            </h3>
+                                        </div>
                                     </div>
+                                    <ul className='w-full space-y-4 p-6'>
+                                        {question.options.map((option, optIndex) => {
+                                            const isSelected = selectedAnswers[question.id] === optIndex;
+                                            const isCorrect = question.correctAnswer === optIndex;
+                                            let optionClass = "";
+                                            if (submitted) {
+                                                if (isCorrect) {
+                                                    optionClass = 'border-green-500 bg-green-100/50'
+                                                } else if (isSelected && !isCorrect) {
+                                                    optionClass = "border-red-500/50 bg-red-100/50"
+                                                } else {
+                                                    optionClass = "border-gray-300"
+                                                }
+                                            } else {
+                                                optionClass = isSelected ? "border-sky-500" : "border-gray-300";
+                                            }
+                                            return (
+                                                <li
+                                                    onClick={() => !submitted && handleOptions(question, optIndex)}
+                                                    className={`${optionClass} relative border flex cursor-pointer gap-2 items-center hover:border-sky-500 transition duration-300 rounded-md w-full py-6 px-4`}
+                                                    key={optIndex}
+                                                >
+                                                    <span className="bg-gray-200 rounded-full px-2">
+                                                        {String.fromCharCode(65 + optIndex)}
+                                                    </span>
+                                                    <span>{option}</span>
+                                                    {isSelected && !submitted && (
+                                                        <CircleCheck className="absolute text-sky-500 right-4 top-6" />
+                                                    )}
+                                                </li>
+                                            )
+                                        })}
+                                    </ul>
+                                    {submitted && (
+                                        <div className="p-4 mt-2 bg-gray-50 border-t w-full">
+                                            {selectedAnswers[question.id] === question.correctAnswer ? (
+                                                <p className="text-green-600 font-medium">✅ Correct!</p>
+                                            ) : (
+                                                <p className="text-red-600 font-medium">
+                                                    ❌ You chose:{" "}
+                                                    <span>
+                                                        {selectedAnswers[question.id] !== undefined
+                                                            ? String.fromCharCode(65 + selectedAnswers[question.id])
+                                                            : "No Answer"}
+                                                    </span>
+                                                    <br />
+                                                    ✅ Correct Answer:{" "}
+                                                    <span className="font-semibold">
+                                                        {String.fromCharCode(65 + question.correctAnswer)}
+                                                    </span>
+                                                </p>
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
-                            )
-                            )}
-                        </div>
+                            </div>
+                        ))}
                     </div>
                 </CardContent>
             </Card>
