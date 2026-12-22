@@ -1,234 +1,110 @@
+"use client"
+import { useEffect, useState } from "react";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { Settings, GraduationCap, ChevronDown, PanelRight } from 'lucide-react';
+import { Settings, ChevronDown, RotateCcw } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux'
-import { setTopic, setSubtopic, setDifficulty, setLanguage } from "@/redux/slices/preferenceSlice";
-
-interface Topics {
-    name: string;
-    subtopics: string[]
-}
-
-const topics: Topics[] = [
-    {
-        name: "Mathematics",
-        subtopics: [
-            "Algebra",
-            "Geometry",
-            "Trigonometry",
-            "Calculus",
-            "Probability & Statistics",
-            "Number Theory"
-        ]
-    },
-    {
-        name: "Science",
-        subtopics: [
-            "Physics",
-            "Chemistry",
-            "Biology",
-            "Earth Science",
-            "Astronomy",
-            "Environmental Science"
-        ]
-    },
-    {
-        name: "History",
-        subtopics: [
-            "Ancient History",
-            "Medieval History",
-            "Modern History",
-            "World Wars",
-            "Cultural History",
-            "National History"
-        ]
-    },
-    {
-        name: "Geography",
-        subtopics: [
-            "Physical Geography",
-            "Human Geography",
-            "Maps & Cartography",
-            "Climate & Environment",
-            "Countries & Capitals"
-        ]
-    },
-    {
-        name: "Literature",
-        subtopics: [
-            "World Literature",
-            "Poetry",
-            "Novels & Short Stories",
-            "Drama & Theatre",
-            "Authors & Literary Devices"
-        ]
-    },
-    {
-        name: "Computer Science",
-        subtopics: [
-            "Programming",
-            "Data Structures & Algorithms",
-            "Databases",
-            "Operating Systems",
-            "Networking",
-            "AI & Machine Learning"
-        ]
-    },
-    {
-        name: "Economics & Business",
-        subtopics: [
-            "Microeconomics",
-            "Macroeconomics",
-            "Finance & Banking",
-            "Entrepreneurship",
-            "Marketing & Management"
-        ]
-    },
-    {
-        name: "Philosophy & Psychology",
-        subtopics: [
-            "Logic & Reasoning",
-            "Ethics",
-            "Classical Philosophers",
-            "Modern Philosophy",
-            "Cognitive Psychology",
-            "Social Psychology"
-        ]
-    },
-    {
-        name: "Sociology & Politics",
-        subtopics: [
-            "Political Systems",
-            "Civics & Government",
-            "Social Movements",
-            "International Relations",
-            "Law & Human Rights"
-        ]
-    },
-    {
-        name: "Art & Culture",
-        subtopics: [
-            "Visual Arts",
-            "Music",
-            "Performing Arts",
-            "Film & Media",
-            "World Cultures",
-            "Mythology & Religion"
-        ]
-    },
-    {
-        name: "Sports",
-        subtopics: [
-            "Football (Soccer)",
-            "Cricket",
-            "Basketball",
-            "Olympic Sports",
-            "Famous Athletes"
-        ]
-    },
-    {
-        name: "Health & Medicine",
-        subtopics: [
-            "Human Anatomy",
-            "Diseases & Treatments",
-            "Nutrition",
-            "Public Health",
-            "Medical Discoveries"
-        ]
-    },
-    {
-        name: "Technology & Innovation",
-        subtopics: [
-            "Modern Inventions",
-            "Robotics",
-            "Space Technology",
-            "Cybersecurity",
-            "Future Tech"
-        ]
-    },
-    {
-        name: "General Knowledge & Current Affairs",
-        subtopics: [
-            "World Events",
-            "Famous Personalities",
-            "International Organizations",
-            "Law & Ethics",
-            "Trivia & Fun Facts"
-        ]
-    }
-];
-
-
-const levels = [
-    'Standard',
-    'Moderate',
-    'Hard',
-];
-
-const languages = [
-    'English',
-    'Bengali',
-];
-
+import { setTopic, setSubtopic, setCustomTopic, setDifficulty, setLanguage } from "@/redux/slices/preferenceSlice";
+import { topics, levels, languages } from "../constants/constant";
+import { Input } from "@/components/ui/input";
+import { validateCustomTopic } from "@/lib/topicValidation";
 
 function Sidebar() {
     const dispatch = useDispatch();
-    const { selectedTopic, selectedSubtopic, selectedLanguage, selectedDifficulty } = useSelector((state: any) => state.preferences)
+    const [isCustom, setIsCustom] = useState(false)
+    const [customError, setCustomError] = useState<string | null>(null)
+    const { selectedTopic, selectedSubtopic, customTopic, selectedLanguage, selectedDifficulty } = useSelector((state: any) => state.preferences)
     const selectedTopicObject = topics.find(t => t.name === selectedTopic);
 
+    useEffect(() => {
+        if(selectedTopic === "Custom Topic") {
+            setIsCustom(true)
+        } else {
+            setIsCustom(false)
+            setCustomError(null)
+        }
+    }, [selectedTopic])
+
+    const handleCustomTopicChange = (value: string) => {
+        dispatch(setCustomTopic(value))
+        if (!value.trim()) {
+            setCustomError(null)
+            return
+        }
+        setCustomError(validateCustomTopic(value))
+    }
+
+    const resetCustomTopic = () => {
+        dispatch(setTopic("Mathematics"))
+        dispatch(setSubtopic("Algebra"))
+        setCustomError(null)
+    }
+
     return (
-        <div className='w-92 bg-white border-r border-zinc-200 '>
-            <div className='h-24 border-b px-6 relative flex gap-2 items-center text-2xl'>
-                <GraduationCap className='h-8 w-8' />
-                <span className='font-semibold'>QuizCraft AI</span>
-                <PanelRight className='absolute right-4 h-5 w-5' />
-            </div>
-            <div className='px-6 pt-10'>
+        <aside className='w-full shrink-0 rounded-2xl border border-border bg-card p-4 pb-6 md:sticky md:top-20 md:w-72 md:self-start md:rounded-none md:border-0 md:border-r md:bg-transparent md:p-0 md:pb-0 md:pr-6'>
+           
+            <div className='pt-2 md:pt-4'>
                 <div className='flex flex-col'>
                     <h1 className='flex items-center gap-2 text-lg pb-4 font-semibold'><Settings className='text-[10px]' /> Preferences</h1>
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild className="w-full border text-left bg-gray-100">
-                            <Button variant="outline" className="text-left relative">
-                                {selectedTopic}
-                                <ChevronDown className="absolute right-4" />
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent>
-                            {topics.map((topic, i) => (
-                                <DropdownMenuItem
-                                    className="px-8 py-3 text-sm hover:bg-primary hover:text-white"
-                                    key={i}
-                                    onClick={() => dispatch(setTopic(topic.name))}
-                                >
-                                    {topic.name}
-                                </DropdownMenuItem>
-                            ))}
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                    {isCustom && <div className="relative">
+                        <label className="text-sm pb-4 font-medium mt-6">Enter Custom Topic</label>
+                        <Input
+                            type="text"
+                            placeholder="e.g. Renewable energy"
+                            value={customTopic}
+                            onChange={(event) => handleCustomTopicChange(event.target.value)}
+                            className="bg-muted mt-2 pr-8"
+                        />
+                        <RotateCcw onClick={resetCustomTopic} className="absolute top-0 right-0 h-5 w-5 cursor-pointer" />
+                        {customError && <p className="mt-2 text-xs text-destructive">{customError}</p>}
+                        {!customError && customTopic.trim() && <p className="mt-2 text-xs text-muted-foreground">This topic will be used to generate your quiz.</p>}
+                    </div>}
+                    {!isCustom &&
+                        <> <label className="text-sm pb-2 font-medium mt-6">Topic</label>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild className="w-full border text-left bg-muted">
+                                    <Button variant="outline" className="text-left relative">
+                                        {selectedTopic}
+                                        <ChevronDown className="absolute right-4" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent>
+                                    {topics.map((topic, i) => (
+                                        <DropdownMenuItem
+                                            className="px-8 py-3 text-sm hover:bg-primary hover:text-white"
+                                            key={i}
+                                            onClick={() => dispatch(setTopic(topic.name))}
+                                        >
+                                            {topic.name}
+                                        </DropdownMenuItem>
+                                    ))}
+                                </DropdownMenuContent>
+                            </DropdownMenu></>}
 
-                    <label className="text-sm pb-2 font-medium mt-6">Subtopic</label>
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild className="w-full border text-left bg-gray-100">
-                            <Button variant="outline" className="text-left relative">
-                                {selectedSubtopic || "Select Subtopic"}
-                                <ChevronDown className="absolute right-4" />
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent>
-                            {selectedTopicObject?.subtopics.map((sub, i) => (
-                                <DropdownMenuItem
-                                    className="px-8 py-3 text-sm hover:bg-primary hover:text-white"
-                                    key={i}
-                                    onClick={() => dispatch(setSubtopic(sub))}
-                                >
-                                    {sub}
-                                </DropdownMenuItem>
-                            ))}
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                    {!isCustom && <><label className="text-sm pb-2 font-medium mt-6">Subtopic</label>
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild className="w-full border text-left bg-muted">
+                                <Button variant="outline" className="text-left relative">
+                                    {selectedSubtopic || "Select Subtopic"}
+                                    <ChevronDown className="absolute right-4" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent>
+                                {selectedTopicObject?.subtopics.map((sub, i) => (
+                                    <DropdownMenuItem
+                                        className="px-8 py-3 text-sm hover:bg-primary hover:text-white"
+                                        key={i}
+                                        onClick={() => dispatch(setSubtopic(sub))}
+                                    >
+                                        {sub}
+                                    </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuContent>
+                        </DropdownMenu></>}
+
                     <label className="text-sm pb-2 font-medium mt-6">Difficulty</label>
                     <DropdownMenu>
-                        <DropdownMenuTrigger asChild className='w-full border text-left bg-gray-100'>
+                        <DropdownMenuTrigger asChild className='w-full border text-left bg-muted'>
                             <Button variant="outline" className='text-left relative'>
                                 {selectedDifficulty}
                                 <ChevronDown className='absolute right-4' />
@@ -244,7 +120,7 @@ function Sidebar() {
                     </DropdownMenu>
                     <label className="text-sm pb-2 font-medium mt-6">Language</label>
                     <DropdownMenu>
-                        <DropdownMenuTrigger asChild className='w-full border text-left bg-gray-100'>
+                        <DropdownMenuTrigger asChild className='w-full border text-left bg-muted'>
                             <Button variant="outline" className='text-left relative'>
                                 {selectedLanguage}
                                 <ChevronDown className='absolute right-4' />
@@ -260,7 +136,7 @@ function Sidebar() {
                     </DropdownMenu>
                 </div>
             </div>
-        </div>
+        </aside>
     )
 }
 

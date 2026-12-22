@@ -1,13 +1,10 @@
 "use client"
-import Sidebar from "./components/Sidebar";
-import QuizPage from "./components/QuizPage";
+import { Home as Mainwrapper } from "./components/Home";
 
 export default function Home() {
-
   return (
-    <div className="flex min-h-screen">
-      <Sidebar/>
-      <QuizPage/>
+    <div className="flex flex-col min-h-screen">
+      <Mainwrapper />
     </div>
   );
 }
